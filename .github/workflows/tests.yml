@@ -300,10 +300,12 @@ jobs:
       fail-fast: false
       matrix:
         # The macOS runners are scarce: test the C implementation on the
-        # oldest and newest Python, the Python implementation only once.
+        # oldest and newest Python and on free-threaded Python, the Python
+        # implementation only once.
         include:
           - {impl: c, python: "3.11"}
           - {impl: c, python: "3.15"}
+          - {impl: c, python: "3.14t"}
           - {impl: python, python: "3.14"}
 
     env:
@@ -345,6 +347,12 @@ jobs:
           echo "DEPS=$DEPS ./psycopg_c" >> $GITHUB_ENV
           echo "PATH=/opt/homebrew/opt/postgresql@${PG_VERSION}/bin:$PATH" >> $GITHUB_ENV
 
+      - name: Don't retry failed tests on free-threaded Python
+        # A failure there might be a race condition, not a flakey test.
+        if: ${{ endsWith(matrix.python, 't') }}
+        run: |
+          echo "NO_RETRY=1" >> $GITHUB_ENV
+
       - name: Install Python packages
         run: pip install $DEPS
 
@@ -372,6 +380,7 @@ jobs:
           - {impl: c, python: "3.13"}
           - {impl: c, python: "3.14"}
           - {impl: c, python: "3.15"}
+          - {impl: c, python: "3.14t"}
 
     env:
       PSYCOPG_IMPL: ${{ matrix.impl }}
@@ -433,6 +442,12 @@ jobs:
           delvewheel repair --no-mangle "libiconv-2.dll;libwinpthread-1.dll" \
             -w ./wheelhouse/ psycopg_c/dist/psycopg*.whl
           echo "DEPS=$DEPS $(ls ./wheelhouse/*.whl)" >> $GITHUB_ENV
+
+      - name: Don't retry failed tests on free-threaded Python
+        # A failure there might be a race condition, not a flakey test.
+        if: ${{ endsWith(matrix.python, 't') }}
+        run: |
+          echo "NO_RETRY=1" >> $GITHUB_ENV
 
       - name: Install Python packages
         run: pip install $DEPS
