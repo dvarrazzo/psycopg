@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contributing guidelines
+    url: https://github.com/psycopg/psycopg/blob/master/CONTRIBUTING.md
+    about: Please read them before opening an issue or a pull request.
+  - name: Questions and help
+    url: https://github.com/psycopg/psycopg/discussions
+    about: Ask questions about using Psycopg in the discussions.
