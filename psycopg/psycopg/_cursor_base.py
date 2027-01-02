@@ -565,6 +565,10 @@ class BaseCursor(Generic[ConnectionType, Row]):
         if self._iresult < len(self._results):
             self._select_current_result(self._iresult)
             self._pos = pos
+        elif self.pgresult:
+            # The results of stream() are not in _results.
+            self._tx.set_pgresult(self.pgresult)
+            self._make_row = self._make_row_maker()
 
     def _send_prepare(self, name: bytes, query: PostgresQuery) -> None:
         if self._conn._pipeline:

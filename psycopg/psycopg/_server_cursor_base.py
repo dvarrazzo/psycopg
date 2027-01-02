@@ -133,8 +133,13 @@ class ServerCursorMixin(BaseCursor[ConnectionType, Row]):
         results = yield from execute(self._pgconn)
         self._check_results(results)
         self._results = results
-        self._select_current_result(0, format=self._format)
+        self._select_current_result(0)
         self._described = True
+
+    def _select_current_result(self, i: int, format: pq.Format | None = None) -> None:
+        # The result of describing the portal is always in text format: use
+        # the format the rows will be fetched in to choose the loaders.
+        super()._select_current_result(i, format=self._format)
 
     def _close_gen(self) -> PQGen[None]:
         ts = self._conn.pgconn.transaction_status
